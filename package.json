@@ -8,7 +8,9 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "test:production": "npm run build && playwright test -c playwright.production.config.ts",
+    "icons": "node scripts/generate-icons.mjs"
   },
   "dependencies": {
     "music-metadata": "12.1.1",
