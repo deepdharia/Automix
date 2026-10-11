@@ -1,0 +1,35 @@
+{
+  "name": "automix-player",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "test:production": "npm run build && playwright test -c playwright.production.config.ts",
+    "icons": "node scripts/generate-icons.mjs",
+    "test:formats": "npm run build && playwright test -c playwright.formats.config.ts"
+  },
+  "dependencies": {
+    "music-metadata": "12.1.1",
+    "react": "19.2.4",
+    "react-dom": "19.2.4",
+    "signalsmith-stretch-js": "0.2.0",
+    "web-audio-beat-detector": "8.2.39"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
+    "@playwright/test": "1.58.2",
+    "@types/node": "24.10.1",
+    "@types/react": "19.2.14",
+    "@types/react-dom": "19.2.3",
+    "@vitejs/plugin-react": "5.1.2",
+    "prettier": "3.8.2",
+    "typescript": "5.9.3",
+    "vite": "7.3.1",
+    "vitest": "4.0.18"
+  }
+}
