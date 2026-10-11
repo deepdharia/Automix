@@ -6,3 +6,5 @@ export function scheduleBlend(out: GainNode, incoming: GainNode, start: number, 
   incoming.gain.setValueAtTime(0,0);
   incoming.gain.setValueCurveAtTime(b.map(x=>x*incomingLevel),start,duration);
 }
+export function loudnessLevel(rms:number,peak:number){return Math.min(4,.08/Math.max(.0001,rms),.65/Math.max(.0001,peak));}
+export function bassSwap(out:BiquadFilterNode,incoming:BiquadFilterNode,start:number,duration:number){if(duration<=0)return;out.gain.setValueAtTime(0,start);out.gain.linearRampToValueAtTime(-18,start+duration*.65);incoming.gain.setValueAtTime(-18,start);incoming.gain.linearRampToValueAtTime(0,start+duration*.65);}

@@ -22,3 +22,12 @@ test('imports local WAV, plays, pauses, seeks, skips, reorders, and rejects inva
   await expect(page.getByRole('status')).toContainText('playable');
   console.log('PASS: local WAV decode, play/pause, seek, skip, reorder, invalid-file recovery');
 });
+test('Smart Automix schedules a real blend and cancels it safely on pause, seek and queue changes',async({page})=>{
+  await page.goto('/');await page.getByLabel('Audio files').setInputFiles([{name:'Grid 120.wav',mimeType:'audio/wav',buffer:wav(120,14,.25)},{name:'Grid 128.wav',mimeType:'audio/wav',buffer:wav(128,14,.375)},{name:'Last.wav',mimeType:'audio/wav',buffer:wav(120,12)}]);
+  await page.getByLabel('Mix mode').selectOption('smart');await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  await expect(page.locator('.settings')).toContainText('Beat aligned');
+  await page.getByLabel('Seek').fill('6');await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();
+  await page.waitForTimeout(1000);await page.getByRole('button',{name:'Pause',exact:true}).click();await expect(page.getByRole('button',{name:'Play',exact:true})).toBeVisible();
+  await page.getByLabel('Remove Grid 128').click();await page.getByRole('button',{name:'Play',exact:true}).click();await expect(page.getByRole('button',{name:'Pause',exact:true})).toBeVisible();await page.getByRole('button',{name:'Next',exact:true}).click();await expect(page.locator('.playing h2')).toHaveText('Last');
+  console.log('PASS: smart scheduling, pause/seek cancellation, incoming removal, skip recovery');
+});

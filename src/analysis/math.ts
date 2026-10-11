@@ -9,11 +9,12 @@ export function analyzePCM(channels: Float32Array[], sampleRate: number, bpmHint
   const threshold=Math.max(.025,peak*.16), peaks:{time:number;value:number}[]=[];
   for(let i=1;i<frames-1;i++) {const v=envelope[i];if(v<threshold||v<envelope[i-1]||v<=envelope[i+1])continue;const time=i*hop/sampleRate;const prior=peaks.at(-1);if(prior && time-prior.time<.18){if(v>prior.value)peaks[peaks.length-1]={time,value:v};}else peaks.push({time,value:v});}
   let bpm=bpmHint, confidence=0, firstBeat=first<0?0:first;
-  if(peaks.length>=8 && bpmHint) {
+  if(peaks.length>=8) {
     // Refine the library's rounded BPM with a median onset interval when unambiguous.
     const gaps=peaks.slice(1).map((p,i)=>p.time-peaks[i].time).filter(x=>x>.25&&x<1.1).sort((a,b)=>a-b);
-    const median=gaps[Math.floor(gaps.length/2)];const measured=median?60/median:bpmHint;
-    const octave=[bpmHint/2,bpmHint,bpmHint*2].sort((a,b)=>Math.abs(a-measured)-Math.abs(b-measured))[0];
+    const median=gaps[Math.floor(gaps.length/2)];const measured=median?60/median:(bpmHint??0);
+    const hint=bpmHint??measured;
+    const octave=[hint/2,hint,hint*2].sort((a,b)=>Math.abs(a-measured)-Math.abs(b-measured))[0];
     if(Math.abs(measured-octave)<2)bpm=measured;
     let period=60/bpm!;
     // Regress onset times against beat indices to avoid accumulating frame quantisation error.
