@@ -18,7 +18,7 @@ export function analyzePCM(channels: Float32Array[], sampleRate: number, bpmHint
     if(Math.abs(measured-octave)<2)bpm=measured;
     let period=60/bpm!;
     // Regress onset times against beat indices to avoid accumulating frame quantisation error.
-    const indices=peaks.map(p=>Math.round((p.time-peaks[0].time)/period));
+    const indices:number[]=[0];for(let i=1;i<peaks.length;i++)indices.push(indices[i-1]+Math.max(1,Math.round((peaks[i].time-peaks[i-1].time)/period)));
     const xMean=indices.reduce((a,b)=>a+b,0)/indices.length,yMean=peaks.reduce((a,b)=>a+b.time,0)/peaks.length;
     const denominator=indices.reduce((a,x)=>a+(x-xMean)**2,0);
     const slope=peaks.reduce((a,p,i)=>a+(indices[i]-xMean)*(p.time-yMean),0)/denominator;

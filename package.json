@@ -18,6 +18,7 @@
     "web-audio-beat-detector": "8.2.39"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
     "@playwright/test": "1.58.2",
     "@types/node": "24.10.1",
     "@types/react": "19.2.14",
