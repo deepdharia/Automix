@@ -1,6 +1,7 @@
 import type { PlayerState, Track } from './types';
 import { basicAnalysis, planTransition } from './planner';
 import { scheduleBlend } from './scheduling';
+import { analyze, metadata } from '../analysis/client';
 
 /** Audio scheduling uses AudioContext time. Animation frames only publish UI state. */
 export class Player {
@@ -31,7 +32,9 @@ export class Player {
   async add(files: File[]) {
     for (const file of files) {
       if (this.state.tracks.some(t => t.file.name === file.name && t.file.size === file.size && t.file.lastModified === file.lastModified)) continue;
-      this.state.tracks.push({ id: crypto.randomUUID(), file, title: file.name.replace(/\.[^.]+$/, ''), artist: 'Local file', status: 'waiting', progress: 0 });
+      const track:Track={ id: crypto.randomUUID(), file, title: file.name.replace(/\.[^.]+$/, ''), artist: 'Local file', status: 'waiting', progress: 0 };
+      this.state.tracks.push(track);
+      void metadata(file).then(m=>{track.title=m.title||track.title;track.artist=m.artist||track.artist;if(m.art)track.art=URL.createObjectURL(m.art);this.emit();}).catch(()=>{/* Tags are optional; retain the usable file name. */});
     }
     if (!this.state.current) this.state.current = this.state.tracks[0]?.id ?? null;
     this.emit(); await this.prepare();
@@ -42,7 +45,10 @@ export class Player {
     t.status = 'analyzing'; t.progress = .15; this.emit();
     try {
       const bytes = await t.file.arrayBuffer(); const buffer = await this.context().decodeAudioData(bytes);
-      t.duration = buffer.duration; t.status = 'ready'; t.progress = 1; this.decoded.set(t.id, buffer); this.emit(); return buffer;
+      t.duration = buffer.duration;
+      try {const result=await analyze(t.file,buffer,value=>{t.progress=value;this.emit();});t.analysis=result.analysis;if(result.warning)this.state.message=result.warning;}
+      catch {t.analysis=basicAnalysis(buffer.duration);this.state.message='Beat analysis failed. This file can still play with a plain crossfade; reload to retry analysis.';}
+      t.status = 'ready'; t.progress = 1; this.decoded.set(t.id, buffer); this.emit(); return buffer;
     } catch {
       t.status = 'failed'; t.progress = 1;
       t.error = 'This browser could not decode this file. It may be damaged, unsupported, or DRM-protected. Try an unprotected WAV or another browser.';

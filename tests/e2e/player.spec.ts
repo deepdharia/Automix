@@ -5,6 +5,7 @@ test('imports local WAV, plays, pauses, seeks, skips, reorders, and rejects inva
   await page.getByLabel('Audio files').setInputFiles([{name:'Pulse 120.wav',mimeType:'audio/wav',buffer:wav(120)},{name:'Pulse 128.wav',mimeType:'audio/wav',buffer:wav(128)}]);
   await expect(page.getByRole('button', {name:'Play',exact:true})).toBeVisible();
   await page.getByRole('button', {name:'Play',exact:true}).click();
+  await expect(page.getByRole('button', {name:'Pause',exact:true})).toBeVisible();
   await page.getByLabel('Mix mode').selectOption('crossfade');
   await expect(page.getByLabel('Mix mode')).toHaveValue('crossfade');
   await expect(page.getByRole('button', {name:'Pause',exact:true})).toBeVisible();

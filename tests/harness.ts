@@ -1,4 +1,7 @@
 import { scheduleBlend } from '../src/audio/scheduling';
+import { analyze } from '../src/analysis/client';
+import { guess } from 'web-audio-beat-detector';
+async function analysisCheck() {const rate=24000,ctx=new OfflineAudioContext(1,rate*12,rate),buffer=ctx.createBuffer(1,rate*12,rate);const data=buffer.getChannelData(0);for(let beat=0;beat<23;beat++)for(let j=0;j<240;j++)data[Math.round((.25+beat*.5)*rate)+j]=Math.exp(-j/30)*(beat%4===0?1:.6);const file=new File(['synthetic-test-key'], 'analysis-120.wav',{lastModified:1234});let detection;try{detection=await guess(buffer,0,12,{minTempo:60,maxTempo:180});}catch(e){detection=String(e);}const first=await analyze(file,buffer,()=>{}),second=await analyze(file,buffer,()=>{});return {detection,bpm:first.analysis.bpm,offset:first.analysis.firstBeat,confidence:first.analysis.confidence,firstCached:first.cached,secondCached:second.cached};}
 async function continuity(mode: 'off'|'crossfade') {
   const rate=24000, ctx=new OfflineAudioContext(1,rate*8,rate);
   const a=ctx.createBuffer(1,rate*5,rate), b=ctx.createBuffer(1,rate*5,rate);
@@ -12,5 +15,5 @@ async function continuity(mode: 'off'|'crossfade') {
   for(let i=rate*2;i<rate*7;i+=240) { let energy=0;for(let j=i;j<i+240;j++) {energy+=output[j]**2;peak=Math.max(peak,Math.abs(output[j]));} const rms=Math.sqrt(energy/240);minRms=Math.min(minRms,rms);maxRms=Math.max(maxRms,rms);if(last)maxJump=Math.max(maxJump,Math.abs(rms-last));last=rms; }
   return {mode,peak,minRms,maxRms,maxJump};
 }
-declare global { interface Window { audioHarness: { continuity: typeof continuity }; } }
-window.audioHarness={continuity};
+declare global { interface Window { audioHarness: { continuity: typeof continuity; analysisCheck: typeof analysisCheck }; } }
+window.audioHarness={continuity,analysisCheck};
