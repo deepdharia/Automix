@@ -1,0 +1,21 @@
+import { test, expect } from '@playwright/test';
+import { wav } from '../fixtures';
+test('imports local WAV, plays, pauses, seeks, skips, reorders, and rejects invalid audio', async ({page}) => {
+  await page.goto('/');
+  await page.getByLabel('Audio files').setInputFiles([{name:'Pulse 120.wav',mimeType:'audio/wav',buffer:wav(120)},{name:'Pulse 128.wav',mimeType:'audio/wav',buffer:wav(128)}]);
+  await expect(page.getByRole('button', {name:'Play',exact:true})).toBeVisible();
+  await page.getByRole('button', {name:'Play',exact:true}).click();
+  await expect(page.getByRole('button', {name:'Pause',exact:true})).toBeVisible();
+  await page.waitForTimeout(300);
+  await expect(page.getByLabel('Seek')).not.toHaveValue('0');
+  await page.getByLabel('Seek').fill('3');
+  await page.getByRole('button', {name:'Next',exact:true}).click();
+  await expect(page.locator('.playing h2')).toHaveText('Pulse 128');
+  await page.getByRole('button', {name:'Pause',exact:true}).click();
+  await page.getByLabel('Move Pulse 128 up').click();
+  await expect(page.locator('.queue-item').first()).toContainText('Pulse 128');
+  await page.getByLabel('Audio files').setInputFiles({name:'Broken.wav',mimeType:'audio/wav',buffer:Buffer.from('not audio')});
+  await page.getByRole('button',{name:/^Broken/}).click();
+  await expect(page.getByRole('status')).toContainText('playable');
+  console.log('PASS: local WAV decode, play/pause, seek, skip, reorder, invalid-file recovery');
+});

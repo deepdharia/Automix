@@ -1,0 +1,107 @@
+import type { PlayerState, Track } from './types';
+
+/** Audio scheduling uses AudioContext time. Animation frames only publish UI state. */
+export class Player {
+  state: PlayerState = { tracks: [], current: null, playing: false, position: 0, mode: 'off', crossfade: 6, tempoLimit: 8, volume: .8, transition: null, message: '', preparing: false };
+  private listeners = new Set<() => void>();
+  private ctx?: AudioContext;
+  private master?: GainNode;
+  analyser?: AnalyserNode;
+  private decoded = new Map<string, AudioBuffer>();
+  private sources: AudioBufferSourceNode[] = [];
+  private base = 0;
+  private offset = 0;
+  private scheduled?: { id: string; start: number; duration: number };
+  private generation = 0;
+  private serial: Promise<unknown> = Promise.resolve();
+  private frame = 0;
+  subscribe = (fn: () => void) => { this.listeners.add(fn); return () => { this.listeners.delete(fn); }; };
+  snapshot = () => this.state;
+  private emit() { this.state = { ...this.state, tracks: [...this.state.tracks] }; this.listeners.forEach(fn => fn()); }
+  private context() {
+    if (!this.ctx) {
+      this.ctx = new AudioContext(); this.master = this.ctx.createGain(); this.master.gain.value = this.state.volume;
+      this.analyser = this.ctx.createAnalyser(); this.analyser.fftSize = 256;
+      this.master.connect(this.analyser); this.analyser.connect(this.ctx.destination);
+    }
+    return this.ctx;
+  }
+  async add(files: File[]) {
+    for (const file of files) {
+      if (this.state.tracks.some(t => t.file.name === file.name && t.file.size === file.size && t.file.lastModified === file.lastModified)) continue;
+      this.state.tracks.push({ id: crypto.randomUUID(), file, title: file.name.replace(/\.[^.]+$/, ''), artist: 'Local file', status: 'waiting', progress: 0 });
+    }
+    if (!this.state.current) this.state.current = this.state.tracks[0]?.id ?? null;
+    this.emit(); await this.prepare();
+  }
+  private nextTrack() { const i = this.state.tracks.findIndex(t => t.id === this.state.current); return this.state.tracks.slice(i + 1).find(t => t.status !== 'failed'); }
+  private async decode(t: Track) {
+    const existing = this.decoded.get(t.id); if (existing) return existing;
+    t.status = 'analyzing'; t.progress = .15; this.emit();
+    try {
+      const bytes = await t.file.arrayBuffer(); const buffer = await this.context().decodeAudioData(bytes);
+      t.duration = buffer.duration; t.status = 'ready'; t.progress = 1; this.decoded.set(t.id, buffer); this.emit(); return buffer;
+    } catch {
+      t.status = 'failed'; t.progress = 1;
+      t.error = 'This browser could not decode this file. It may be damaged, unsupported, or DRM-protected. Try an unprotected WAV or another browser.';
+      this.state.message = `${t.title}: ${t.error}`; this.emit(); return null;
+    }
+  }
+  private prepare() {
+    this.serial = this.serial.catch(() => {}).then(async () => {
+      const current = this.state.tracks.find(t => t.id === this.state.current);
+      if (!current) return;
+      this.state.preparing = true; this.emit();
+      for (const [id] of this.decoded) if (id !== current.id && id !== this.nextTrack()?.id) this.decoded.delete(id);
+      await this.decode(current);
+      let next = this.nextTrack();
+      while (next) { if (await this.decode(next)) break; next = this.nextTrack(); }
+      this.state.preparing = false; this.emit();
+    });
+    return this.serial;
+  }
+  async play() {
+    const ctx = this.context(); await ctx.resume();
+    if (this.state.playing) return;
+    const generation = ++this.generation;
+    await this.prepare(); if (generation !== this.generation) return;
+    const buffer = this.decoded.get(this.state.current ?? '');
+    if (!buffer) { this.state.message = 'Choose a playable file or add an unprotected WAV.'; this.emit(); return; }
+    this.stopSources(); this.base = ctx.currentTime + .08; this.offset = Math.min(this.state.position, Math.max(0, buffer.duration - .01));
+    this.startSource(buffer, this.base, this.offset);
+    this.state.playing = true; this.scheduleNext(buffer.duration - this.offset); this.emit(); this.tick();
+  }
+  private startSource(buffer: AudioBuffer, when: number, offset: number) {
+    const source = this.context().createBufferSource(); source.buffer = buffer; source.connect(this.master!); source.start(when, offset); this.sources.push(source);
+  }
+  private scheduleNext(remaining: number) {
+    const next = this.nextTrack(); const buffer = next && this.decoded.get(next.id);
+    if (!next || !buffer) return;
+    const start = this.base + remaining; this.startSource(buffer, start, 0); this.scheduled = { id: next.id, start, duration: buffer.duration };
+  }
+  private tick = () => {
+    cancelAnimationFrame(this.frame);
+    if (!this.state.playing) return;
+    const now = this.context().currentTime;
+    if (this.scheduled && now >= this.scheduled.start) {
+      const next = this.scheduled; this.state.current = next.id; this.base = next.start; this.offset = 0; this.scheduled = undefined;
+      this.sources = this.sources.slice(-1);
+      void this.prepare().then(() => { if (this.state.playing && this.state.current === next.id) this.scheduleNext(next.duration); });
+    }
+    this.state.position = Math.max(0, now - this.base + this.offset);
+    const duration = this.state.tracks.find(t => t.id === this.state.current)?.duration ?? 0;
+    if (!this.scheduled && duration && this.state.position >= duration) { this.state.playing = false; this.state.position = 0; this.stopSources(); }
+    this.emit(); this.frame = requestAnimationFrame(this.tick);
+  };
+  private stopSources() { this.sources.forEach(s => { try { s.stop(); } catch { /* already ended */ } s.disconnect(); }); this.sources = []; this.scheduled = undefined; cancelAnimationFrame(this.frame); }
+  pause() { ++this.generation; this.stopSources(); this.state.playing = false; this.emit(); }
+  async seek(position: number) { const was = this.state.playing; this.pause(); this.state.position = Math.max(0, Math.min(position, this.state.tracks.find(t => t.id === this.state.current)?.duration ?? 0)); this.emit(); if (was) await this.play(); }
+  async select(id: string) { this.pause(); this.state.current = id; this.state.position = 0; this.emit(); await this.play(); }
+  async next() { const next = this.nextTrack(); if (next) await this.select(next.id); else { this.pause(); this.state.message = 'End of queue. Add music or choose a track.'; this.emit(); } }
+  async previous() { if (this.state.position > 3) return this.seek(0); const i = this.state.tracks.findIndex(t => t.id === this.state.current); if (i > 0) await this.select(this.state.tracks[i - 1].id); else await this.seek(0); }
+  setVolume(volume: number) { this.state.volume = volume; this.master?.gain.setTargetAtTime(volume, this.context().currentTime, .02); this.emit(); }
+  async reorder(from: number, to: number) { const was = this.state.playing; this.pause(); const [track] = this.state.tracks.splice(from, 1); if (track) this.state.tracks.splice(to, 0, track); this.emit(); await this.prepare(); if (was) await this.play(); }
+  async remove(id: string) { const was = this.state.playing; this.pause(); const i = this.state.tracks.findIndex(t => t.id === id); const [removed] = this.state.tracks.splice(i, 1); if (removed?.art) URL.revokeObjectURL(removed.art); this.decoded.delete(id); if (id === this.state.current) { this.state.current = this.state.tracks[Math.min(i, this.state.tracks.length - 1)]?.id ?? null; this.state.position = 0; } this.emit(); await this.prepare(); if (was && this.state.current) await this.play(); }
+  diagnostics() { return { decodedTracks: this.decoded.size, decodedBytes: [...this.decoded.values()].reduce((n,b) => n + b.length * b.numberOfChannels * 4, 0), contextState: this.ctx?.state, scheduledStart: this.scheduled?.start }; }
+}
+export const player = new Player();

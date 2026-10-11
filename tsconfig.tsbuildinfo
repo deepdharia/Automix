@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/main.tsx","./src/audio/engine.ts","./src/audio/types.ts","./tests/fixtures.ts","./tests/e2e/player.spec.ts","./tests/unit/fixtures.test.ts","./vite.config.ts","./playwright.config.ts"],"version":"5.9.3"}
