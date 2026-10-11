@@ -102,7 +102,7 @@ public/            manifest and original app icons
  tests/formats/     FFmpeg-generated codec capability checks
 ```
 
-The git history has separate commits for import/gapless, crossfade, analysis/cache, Smart Automix, UI, PWA/Media Session, and final documentation/validation. Commits are local; no push or deployment was performed. Cloud tasks already have an isolated checkout: use it rather than creating a worktree unless explicitly requested.
+The git history has separate commits for import/gapless, crossfade, analysis/cache, Smart Automix, UI, PWA/Media Session, and final documentation/validation. Vercel deployment has not been performed or verified. Cloud tasks already have an isolated checkout: use it rather than creating a worktree unless explicitly requested.
 
 ## Listening checks still needed
 

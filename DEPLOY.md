@@ -35,7 +35,7 @@ The last command needs the listed audio encoders; FFmpeg is only a test tool. Te
 
 ## Vercel
 
-1. Make the repository/branch containing these commits available to your Vercel project. No remote push was made during this task.
+1. Import `deepdharia/Automix` from GitHub. Select the branch containing the app as Vercel's production branch, or merge that branch into `main` before deploying `main`.
 2. Import it, select the repository root as the project root, and use the Vite preset.
 3. Install with `npm ci`, build with `npm run build`, and publish the `dist` output directory. `vercel.json` supplies build/output settings and disables HTTP caching of `sw.js`.
 4. Use a supported Node version (22 or 24). No app environment variables are required.
