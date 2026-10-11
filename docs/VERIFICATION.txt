@@ -1,0 +1,270 @@
+Actual command output from this task; terminal colour escapes removed.
+
+$ NPM_CONFIG_CACHE=/tmp/automix-npm npm ci
+
+added 127 packages in 2s
+
+
+$ npm run build && npm test && npm run test:e2e && npm run test:production && FFMPEG_PATH=/tmp/automix-test-tools/imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2 npm run test:formats
+
+> automix-player@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "/workspace/Automix/node_modules/signalsmith-stretch-js/dist/wasm/signalsmith-stretch-wasm.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 842 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:  0.39 kB
+dist/assets/AbstractID3Parser-D7o-Sk4x.js             0.97 kB
+dist/assets/DsfParser-CCkOMgMs.js                     2.51 kB
+dist/assets/AiffParser-C-x9wBP9.js                    3.49 kB
+dist/assets/WavPackParser-BIgV927h.js                 3.50 kB
+dist/assets/DsdiffParser-Cir9fPLT.js                  5.00 kB
+dist/assets/MusepackParser-Zkr1VCR0.js                5.44 kB
+dist/assets/WaveParser-CTu5cYxC.js                    6.50 kB
+dist/assets/FlacParser-BrB-O01B.js                    7.42 kB
+dist/assets/OggParser-elSdvkkC.js                     9.81 kB
+dist/assets/MpegParser-CFszN0v0.js                   10.62 kB
+dist/assets/ID3v2Parser-Bi7YVYYx.js                  10.89 kB
+dist/assets/MatroskaParser-D4UbwYdA.js               12.94 kB
+dist/assets/stretch.worker-Db7nyF7A.js               14.99 kB
+dist/assets/AsfParser-CRUOFPXR.js                    18.02 kB
+dist/assets/MP4Parser-Dh7_DLIp.js                    25.47 kB
+dist/assets/signalsmith-stretch-wasm-CRnwnqUt.wasm   77.36 kB │ gzip: 31.36 kB
+dist/assets/worker-Ce30Zw8E.js                      125.27 kB
+dist/assets/index-CEHRF66y.css                       11.85 kB │ gzip:  3.57 kB
+dist/assets/index-CqCt5nUz.js                       317.94 kB │ gzip: 98.25 kB
+✓ built in 1.84s
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+> automix-player@0.1.0 test
+> vitest run
+
+
+ RUN  v4.0.18 /workspace/Automix
+
+ ✓ tests/unit/planner.test.ts (7 tests) 5ms
+ ✓ tests/unit/fixtures.test.ts (1 test) 14ms
+ ✓ tests/unit/analysis.test.ts (4 tests) 91ms
+ ✓ tests/unit/media-session.test.ts (1 test) 3ms
+
+ Test Files  4 passed (4)
+      Tests  13 passed (13)
+   Start at  19:11:26
+   Duration  299ms (transform 152ms, setup 0ms, import 216ms, tests 113ms, environment 0ms)
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+> automix-player@0.1.0 test:e2e
+> playwright test
+
+[WebServer] (node:17837) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:17850) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 10 tests using 1 worker
+
+(node:17870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:17870) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+AXE 1280 []
+AXE 390 []
+PASS: axe AA checks (empty/player), visible keyboard focus, 44px controls
+  ✓   1 tests/e2e/accessibility.spec.ts:4:1 › axe WCAG AA, visible focus and 44px controls in desktop and narrow viewport (2.3s)
+OFFLINE {"mode":"off","peak":0.20000000298023224,"minRms":0.13647517572119422,"maxRms":0.145459960959096,"maxJump":0.008984785237901777}
+OFFLINE {"mode":"crossfade","peak":0.2695896327495575,"minRms":0.13484607927322348,"maxRms":0.15344723388389092,"maxJump":0.015496742559205634}
+  ✓   2 tests/e2e/audio.spec.ts:2:1 › OfflineAudioContext: gapless and equal-power crossfade have no empty windows or clipping (256ms)
+DETECTOR DIAGNOSIS {"detection":{"bpm":60,"offset":0.253,"tempo":60},"bpm":120,"offset":0.25,"confidence":0.98,"firstCached":false,"secondCached":true}
+ANALYSIS {"detection":{"bpm":60,"offset":0.253,"tempo":60},"bpm":120,"offset":0.25,"confidence":0.98,"firstCached":false,"secondCached":true}
+  ✓   3 tests/e2e/audio.spec.ts:15:1 › real beat library + worker analysis + IndexedDB round trip (287ms)
+SMART OFFLINE {"levelDifferenceDb":0.8278505954366457,"minTempoRate":0.936870997255252,"maxTempoRate":1.0000000000000833,"analysis":{"aBpm":120,"bBpm":128.00052432370435,"aConfidence":0.98,"bConfidence":0.976713176309958},"plan":{"start":22.25,"duration":6,"incomingOffset":0.3750153609831033,"rate":0.9374961597542242,"smart":true,"reason":"Beat aligned · 120.0 BPM · -6.3% tempo"},"prefixSeconds":12.126416666666668,"maxBeatErrorMs":0.7916666666680783,"beatErrorsMs":[0.37499999999823785,0.5833333333349344,0.4166666666662877,0.166666666665094,0.6249999999994316,0.4166666666662877,0.12500000000059686,0.7916666666680783,0,0.166666666665094,0.2500000000011937],"peak":0.6500000357627869,"minRms":0.03204396518268437,"maxRms":0.1131367382912305,"maxWindowJump":0.07439960894951514}
+  ✓   4 tests/e2e/audio.spec.ts:27:1 › actual WASM stretch + full offline smart blend: beats <10ms, no gaps or clipping (570ms)
+PERFORMANCE {"plannedTransition":"Beat aligned · 120.0 BPM · +0.0% tempo","queue":20,"analysisMs":1448,"longTasks":[{"phase":"analysis","duration":92}],"frameCount":240,"frameP95Ms":16.800000000000182,"peakJsHeapBytes":26847420,"decodedTracks":2,"decodedBytes":211680000,"peakDecodedBytes":211680000,"contextState":"running","audioTime":5.96172335600907,"transition":null,"peakBrowserPssMiB":813.650390625,"peakBrowserRssMiB":1061.91796875,"peakJsHeapMiB":25.603694915771484,"measurement":"100ms sampled PSS/RSS for initial Chromium process set; 50ms JS heap; 20 shared-Blob 5min stereo 44.1kHz WAVs"}
+  ✓   5 tests/e2e/performance.spec.ts:3:1 › performance: 20 five-minute stereo WAV files, analysis and playback (7.0s)
+PASS: local WAV decode, play/pause, seek, skip, reorder, invalid-file recovery
+  ✓   6 tests/e2e/player.spec.ts:3:1 › imports local WAV, plays, pauses, seeks, skips, reorders, and rejects invalid audio (1.8s)
+PASS: smart scheduling, pause/seek cancellation, incoming removal, skip recovery
+  ✓   7 tests/e2e/player.spec.ts:33:1 › Smart Automix schedules a real blend and cancels it safely on pause, seek and queue changes (3.5s)
+PASS: automatic three-track handoff, next-track preparation, and end-of-blend promotion
+  ✓   8 tests/e2e/player.spec.ts:59:1 › three tracks advance automatically through scheduled transitions without pressing Next (9.4s)
+UI {"viewport":390,"width":390,"transition":"0s"} PASS: keyboard, drag reorder, volume, settings, queue panel, 390px layout and reduced motion
+  ✓   9 tests/e2e/ui.spec.ts:3:1 › responsive layouts, keyboard controls, drag reorder, reduced motion (2.0s)
+METADATA {"title":"Amber Current","artist":"Synthetic Artist","accent":"rgb(253 207 196)","outboundRequests":0,"nonGetRequests":0}
+  ✓  10 tests/e2e/ui.spec.ts:44:1 › ID3 metadata and embedded art produce a real adaptive accent; file operations make no outbound requests (689ms)
+
+  10 passed (29.6s)
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+> automix-player@0.1.0 test:production
+> npm run build && playwright test -c playwright.production.config.ts
+
+
+> automix-player@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "/workspace/Automix/node_modules/signalsmith-stretch-js/dist/wasm/signalsmith-stretch-wasm.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 842 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:  0.39 kB
+dist/assets/AbstractID3Parser-D7o-Sk4x.js             0.97 kB
+dist/assets/DsfParser-CCkOMgMs.js                     2.51 kB
+dist/assets/AiffParser-C-x9wBP9.js                    3.49 kB
+dist/assets/WavPackParser-BIgV927h.js                 3.50 kB
+dist/assets/DsdiffParser-Cir9fPLT.js                  5.00 kB
+dist/assets/MusepackParser-Zkr1VCR0.js                5.44 kB
+dist/assets/WaveParser-CTu5cYxC.js                    6.50 kB
+dist/assets/FlacParser-BrB-O01B.js                    7.42 kB
+dist/assets/OggParser-elSdvkkC.js                     9.81 kB
+dist/assets/MpegParser-CFszN0v0.js                   10.62 kB
+dist/assets/ID3v2Parser-Bi7YVYYx.js                  10.89 kB
+dist/assets/MatroskaParser-D4UbwYdA.js               12.94 kB
+dist/assets/stretch.worker-Db7nyF7A.js               14.99 kB
+dist/assets/AsfParser-CRUOFPXR.js                    18.02 kB
+dist/assets/MP4Parser-Dh7_DLIp.js                    25.47 kB
+dist/assets/signalsmith-stretch-wasm-CRnwnqUt.wasm   77.36 kB │ gzip: 31.36 kB
+dist/assets/worker-Ce30Zw8E.js                      125.27 kB
+dist/assets/index-CEHRF66y.css                       11.85 kB │ gzip:  3.57 kB
+dist/assets/index-CqCt5nUz.js                       317.94 kB │ gzip: 98.25 kB
+✓ built in 1.89s
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+[WebServer] (node:18510) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18523) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:18542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18542) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PWA {"browser":"Chrome/154.0.8037.57","manifestErrors":0,"installabilityErrors":[],"cachedShellResources":25,"offlineReload":true,"offlineSmartPlayback":true,"media":{"title":"Offline 120","state":"playing"},"localAudioAddedToShellCache":0}
+  ✓  1 tests/production/pwa.spec.ts:6:1 › built app: real service worker, app-shell-only cache, offline reload + Smart playback (1.5s)
+
+  1 passed (2.8s)
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+> automix-player@0.1.0 test:formats
+> npm run build && playwright test -c playwright.formats.config.ts
+
+
+> automix-player@0.1.0 build
+> tsc -b && vite build
+
+vite v7.3.1 building client environment for production...
+transforming...
+[plugin vite:resolve] Module "node:module" has been externalized for browser compatibility, imported by "/workspace/Automix/node_modules/signalsmith-stretch-js/dist/wasm/signalsmith-stretch-wasm.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 842 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                                       0.72 kB │ gzip:  0.39 kB
+dist/assets/AbstractID3Parser-D7o-Sk4x.js             0.97 kB
+dist/assets/DsfParser-CCkOMgMs.js                     2.51 kB
+dist/assets/AiffParser-C-x9wBP9.js                    3.49 kB
+dist/assets/WavPackParser-BIgV927h.js                 3.50 kB
+dist/assets/DsdiffParser-Cir9fPLT.js                  5.00 kB
+dist/assets/MusepackParser-Zkr1VCR0.js                5.44 kB
+dist/assets/WaveParser-CTu5cYxC.js                    6.50 kB
+dist/assets/FlacParser-BrB-O01B.js                    7.42 kB
+dist/assets/OggParser-elSdvkkC.js                     9.81 kB
+dist/assets/MpegParser-CFszN0v0.js                   10.62 kB
+dist/assets/ID3v2Parser-Bi7YVYYx.js                  10.89 kB
+dist/assets/MatroskaParser-D4UbwYdA.js               12.94 kB
+dist/assets/stretch.worker-Db7nyF7A.js               14.99 kB
+dist/assets/AsfParser-CRUOFPXR.js                    18.02 kB
+dist/assets/MP4Parser-Dh7_DLIp.js                    25.47 kB
+dist/assets/signalsmith-stretch-wasm-CRnwnqUt.wasm   77.36 kB │ gzip: 31.36 kB
+dist/assets/worker-Ce30Zw8E.js                      125.27 kB
+dist/assets/index-CEHRF66y.css                       11.85 kB │ gzip:  3.57 kB
+dist/assets/index-CqCt5nUz.js                       317.94 kB │ gzip: 98.25 kB
+✓ built in 1.90s
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+[WebServer] (node:18777) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:18790) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 6 tests using 1 worker
+
+(node:18809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:18809) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+CODEC {"format":"wav","decoded":true,"playing":true,"nonzeroLiveSpectrumPixels":716}
+  ✓  1 tests/formats/codecs.spec.ts:16:3 › real synthetic wav import, browser decode, playback or honest error (1.1s)
+CODEC {"format":"mp3","decoded":true,"playing":true,"nonzeroLiveSpectrumPixels":2552}
+  ✓  2 tests/formats/codecs.spec.ts:16:3 › real synthetic mp3 import, browser decode, playback or honest error (987ms)
+CODEC {"format":"m4a","decoded":true,"playing":true,"nonzeroLiveSpectrumPixels":1298}
+  ✓  3 tests/formats/codecs.spec.ts:16:3 › real synthetic m4a import, browser decode, playback or honest error (1.6s)
+CODEC {"format":"aac","decoded":true,"playing":true,"nonzeroLiveSpectrumPixels":630}
+  ✓  4 tests/formats/codecs.spec.ts:16:3 › real synthetic aac import, browser decode, playback or honest error (1.5s)
+CODEC {"format":"flac","decoded":true,"playing":true,"nonzeroLiveSpectrumPixels":827}
+  ✓  5 tests/formats/codecs.spec.ts:16:3 › real synthetic flac import, browser decode, playback or honest error (1.1s)
+CODEC {"format":"ogg","decoded":true,"playing":true,"nonzeroLiveSpectrumPixels":2049}
+  ✓  6 tests/formats/codecs.spec.ts:16:3 › real synthetic ogg import, browser decode, playback or honest error (997ms)
+
+  6 passed (8.9s)
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice
+
+
+Additional frequency assertion added to the existing offline fixture, then executed:
+$ npm run test:e2e -- --grep "actual WASM"
+
+> automix-player@0.1.0 test:e2e
+> playwright test --grep actual WASM
+
+[WebServer] (node:19562) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] (node:19575) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:19595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:19595) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+SMART OFFLINE {"pitchHz":330,"levelDifferenceDb":0.8278505954366457,"minTempoRate":0.936870997255252,"maxTempoRate":1.0000000000000833,"analysis":{"aBpm":120,"bBpm":128.00052432370435,"aConfidence":0.98,"bConfidence":0.976713176309958},"plan":{"start":22.25,"duration":6,"incomingOffset":0.3750153609831033,"rate":0.9374961597542242,"smart":true,"reason":"Beat aligned · 120.0 BPM · -6.3% tempo"},"prefixSeconds":12.126416666666668,"maxBeatErrorMs":0.7916666666680783,"beatErrorsMs":[0.37499999999823785,0.5833333333349344,0.4166666666662877,0.166666666665094,0.6249999999994316,0.4166666666662877,0.12500000000059686,0.7916666666680783,0,0.166666666665094,0.2500000000011937],"peak":0.6500000357627869,"minRms":0.03204396518268437,"maxRms":0.1131367382912305,"maxWindowJump":0.07439960894951514}
+  ✓  1 tests/e2e/audio.spec.ts:27:1 › actual WASM stretch + full offline smart blend: beats <10ms, no gaps or clipping (581ms)
+
+  1 passed (2.3s)
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.0
+npm notice To update run: npm install -g npm@12.2.0
+npm notice

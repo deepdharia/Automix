@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "test:production": "npm run build && playwright test -c playwright.production.config.ts",
-    "icons": "node scripts/generate-icons.mjs"
+    "icons": "node scripts/generate-icons.mjs",
+    "test:formats": "npm run build && playwright test -c playwright.formats.config.ts"
   },
   "dependencies": {
     "music-metadata": "12.1.1",
@@ -26,6 +27,7 @@
     "@types/react": "19.2.14",
     "@types/react-dom": "19.2.3",
     "@vitejs/plugin-react": "5.1.2",
+    "prettier": "3.8.2",
     "typescript": "5.9.3",
     "vite": "7.3.1",
     "vitest": "4.0.18"
